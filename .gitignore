@@ -1,0 +1,40 @@
+# Secrets
+.env
+*.pem
+*.key
+
+# Data (never commit JPS data: see docs/data_source_jps.md section 1)
+data/
+*.json.gz
+*.parquet
+
+# Models
+*.pkl
+*.joblib
+mlruns/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Databricks
+.databricks/
+
+# Azure Functions
+local.settings.json
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

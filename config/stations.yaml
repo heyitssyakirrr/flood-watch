@@ -1,0 +1,51 @@
+# Key stations for the MVP (source: docs/data_source_jps.md section 6).
+# Threshold levels are in metres and can change over time; re-check monthly.
+key_stations:
+  - old_id: "3115084_"
+    f2_id: "27897"
+    name: Kg. Melayu Subang
+    river: Sg. Damansara
+    thresholds: {normal: 14.6, alert: 16.4, warning: 16.9, danger: 17.4}
+    in_flood_target: true
+  - old_id: "3015083_"
+    f2_id: "28039"
+    name: TTDI Jaya
+    river: Sg. Damansara
+    thresholds: {normal: 3.5, alert: 7.3, warning: 7.8, danger: 8.3}
+    in_flood_target: true
+  - old_id: "3016077_"
+    f2_id: "27901"
+    name: Penchala, Jln. 222
+    river: Sg. Penchala
+    thresholds: {normal: 18.0, alert: 21.0, warning: 21.5, danger: 22.0}
+    in_flood_target: true
+  - old_id: "3015001_"
+    f2_id: null
+    name: Puchong Drop
+    river: Sg. Klang
+    thresholds: {normal: 7.5, alert: 9.0, warning: 9.5, danger: 10.0}
+    in_flood_target: true
+  - old_id: "3016002_"
+    f2_id: null
+    name: Jambatan Petaling
+    river: Sg. Klang
+    thresholds: {normal: 14.0, alert: 16.81, warning: 17.81, danger: 18.81}
+    in_flood_target: true
+  - old_id: "3116074_"
+    f2_id: null
+    name: Leboh Pasar
+    river: Sg. Klang
+    thresholds: {normal: 24.0, alert: 28.77, warning: 29.77, danger: 30.77}
+    in_flood_target: true
+  - old_id: "3117403_"
+    f2_id: null
+    name: Bunus, Jln. Tun Razak
+    river: Sg. Bunus
+    thresholds: {normal: 31.0, alert: 35.0, warning: 35.5, danger: 36.0}
+    in_flood_target: true
+  - old_id: "3014080_"
+    f2_id: null
+    name: Bandar Klang
+    river: Sg. Klang
+    thresholds: {normal: 2.2, alert: 2.4, warning: 2.7, danger: 3.0}
+    in_flood_target: false  # tidal: crosses thresholds with the tide

@@ -1,0 +1,19 @@
+# Project settings. All paths, URLs and limits live here, not in code.
+jps:
+  base_url: https://publicinfobanjir.water.gov.my
+  endpoints:
+    station_list: /wp-content/themes/enlighten/data/latestreadingstrendabc.json
+    water_level_history: /wp-content/themes/enlighten/query/searchresultwaterleveldtlead.php
+    rain_history: /wp-content/themes/enlighten/query/searchresultrainfalldthourlylead.php
+    water_level_last7d: /wp-content/themes/enlighten/query/getwaterlevellast7dayslead.php
+  # Be polite to JPS (CLAUDE.md section 8)
+  timeout_seconds: 45
+  max_concurrent_requests: 3
+  max_retries: 2
+  retry_base_wait_seconds: 5
+  user_agent: "Mozilla/5.0 (compatible; floodwatch-prototype/0.1; portfolio research project)"
+  datafreq_minutes: 15
+  timezone: Asia/Kuala_Lumpur
+
+paths:
+  raw_local: data/raw/jps
