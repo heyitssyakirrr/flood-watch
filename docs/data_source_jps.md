@@ -59,7 +59,8 @@ A JSON array. Field names are single letters:
 }
 ```
 
-- Thresholds are **strings**; convert to numbers.
+- Thresholds **and readings** (`clean`, `raw`, `ecm`, `final`) are **strings** (e.g. `"14.67"`); convert to numbers. Confirmed 1 Dec 2026.
+- The response is JSON but is labelled `Content-Type: text/html`; check the body, not the header.
 - `severity`: `SL_NML` Normal, `SL_ALT` Alert, `SL_WRN` Warning, `SL_DNG` Danger, `ERROR`, or `"0"` for an empty slot.
 - Use `clean` as the level. Keep the other fields in the raw layer.
 - Results come on a **5-minute grid**; most slots are empty. A full 31-day month at 15-minute readings has 2,976 valid readings.
