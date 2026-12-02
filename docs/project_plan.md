@@ -33,7 +33,7 @@ Steps:
 1. `JpsClient`: one function per endpoint, timeout, retry with growing wait, max 3–4 requests at once, logging.
 2. **Backfill:** 8 key stations, river level + rain, Jan 2017 → now, month by month. Save each response as raw JSON with a clear path, e.g. `raw/jps/water_level/station=3115084_/month=2026-10.json`. Skip months already saved (repeatable).
 3. Also save the station list daily (it holds live status and thresholds).
-4. **Live collector:** every 15 minutes, last-7-days endpoints for the key stations → raw layer. Runs on Azure Functions or locally (Phase 0 decision).
+4. **Live collector:** every 3 hours, last-7-days endpoints for the key stations → raw layer (gzip). Runs as a Databricks scheduled Job; home PC as backup (decision 0003). Measure run time and quota use. Compare live readings with history-endpoint readings for the same hours (training-serving skew check). The 15-minute live setup is decided in Phase 6.
 5. Simple health check: if no new file for 1 hour, send Syakir a message (email or Telegram).
 6. Upload raw files to the raw layer (ADLS or Volume).
 
@@ -50,13 +50,13 @@ Done when: backfill complete and logged (counts per station-month); live collect
 **Goal:** turn raw JSON into trustworthy, tested Delta tables.
 
 Steps:
-1. Read raw JSON in Databricks (PySpark) into `clean.water_level_15min` and `clean.rain_15min`.
+1. Read raw JSON in Databricks (PySpark) into `clean.water_level_15min` and `clean.rain_15min`, using **Auto Loader** so each run only processes new raw files (decision 0002).
 2. Apply the cleaning rules from `docs/data_source_jps.md` section 8, one function per rule, each with a pytest test using a tiny hand-made example.
 3. Add quality flags instead of deleting (`is_spike`, `is_missing`, `suspect_zero_fill`), so decisions stay visible.
 4. Data quality checks: freshness, `pct_filled` per station-month, value ranges. Use pipeline expectations if available, otherwise Pandera.
 5. Use `MERGE` so re-running the job never duplicates rows.
 
-Learn: Spark DataFrames vs pandas, Delta Lake (ACID, `MERGE`, time travel), medallion layers, data quality as code, partitioning.
+Learn: Spark DataFrames vs pandas, Delta Lake (ACID, `MERGE`, time travel), medallion layers, data quality as code, partitioning, incremental loads and streaming checkpoints (Auto Loader).
 
 Decisions: flag vs delete; resampling method for level (last value) and rain (sum).
 
@@ -78,9 +78,10 @@ Steps:
    - `dim_date`, `dim_time`
    - `fact_danger_event` (station_key, start, peak, peak_level, end)
 3. Pick 5–10 extra upstream rain stations for the key stations (using river names and location).
-4. Databricks Job that runs raw → clean → serving daily, deployed with Asset Bundles from Git.
+4. Build the serving tables as **dbt models** (`dbt-databricks`) with dbt tests (unique keys, not null, relationships) (decision 0002).
+5. Databricks Job that runs raw → clean → serving (dbt) daily, deployed with Asset Bundles from Git.
 
-Learn: grain, surrogate keys, SCD Type 2, fact vs dimension, how a lakehouse star schema differs from a traditional warehouse (like Public Bank's), jobs and bundles.
+Learn: grain, surrogate keys, SCD Type 2, fact vs dimension, how a lakehouse star schema differs from a traditional warehouse (like Public Bank's), dbt models and tests, jobs and bundles.
 
 Decisions: fact grain; SCD type for thresholds; how upstream rain stations are chosen.
 
@@ -160,7 +161,7 @@ Done when: bot answers the 20 test questions correctly with the right tools.
 
 ## Phase 8 — Dashboard, CI and write-up (weeks 13–14)
 
-Steps: Streamlit dashboard (map, live levels, alerts, model results); GitHub Actions (ruff + pytest); README with architecture diagram, decisions and limitations; 3-minute demo video; interview prep (STAR stories, design questions).
+Steps: Streamlit dashboard (map, live levels, alerts, model results); decide whether to add a Power BI report on the serving layer (decision 0002); GitHub Actions (ruff + pytest); README with architecture diagram, decisions and limitations; 3-minute demo video; interview prep (STAR stories, design questions).
 
 Done when: public repo + demo video + README that a hiring manager understands in 2 minutes.
 

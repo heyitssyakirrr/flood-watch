@@ -84,7 +84,7 @@ Main source: **JPS Public InfoBanjir** (`https://publicinfobanjir.water.gov.my`)
 - **River level history:** one station at a time, **31-day windows max** (a 1-year request times out). History from 2011; **usable from 2017** (15-minute readings).
 - **Rainfall history:** same style of endpoint; use the `c15min` field after cleaning.
 - Each river station has four **threshold levels**: Normal, Alert, Warning, Danger. These give free labels.
-- **Access:** works from Syakir's home PC (Malaysian connection). **Whether Azure can reach it is NOT tested yet.** This is the first task of Phase 0.
+- **Access:** works from Syakir's home PC and from Databricks Free Edition (AWS, US), tested 1–2 Dec 2026. JPS is behind a CDN; no geo-block seen.
 - EDA dashboard of the data: https://claude.ai/artifact/Gt4xY1oriBHXDJHBScgZ8y
 
 **The five known data problems** (each must become a tested cleaning rule):
@@ -122,12 +122,14 @@ Delivery                Telegram channel/bot, Streamlit dashboard
 | Layer | Tool | Why |
 |---|---|---|
 | Language and env | Python 3.11+, uv, Git, GitHub | Standard, fast, reproducible |
-| Collector (live) | Azure Functions (timer) in Malaysia West or Southeast Asia, **or** a local Python collector on Syakir's PC (Task Scheduler) if Azure is blocked | Decided in Phase 0 by a real test. The local option is like Azure Data Factory's *self-hosted integration runtime* |
+| Collector (live) | Databricks scheduled Job every 3 hours (last-7-days endpoints); backup: local Python collector on Syakir's PC (Task Scheduler). 15-minute live scoring host decided again in Phase 6 | Decision 0003, based on the Phase 0 reach test (Databricks Free Edition reaches JPS). The local option is like Azure Data Factory's *self-hosted integration runtime* |
 | History backfill | Python script run from Syakir's PC (proven to work) | One-time job, ~25 min for 8 stations × 10 years |
 | Raw storage | Azure Data Lake Storage Gen2 (or a Databricks Volume if ADLS cannot connect to the Free Edition) | Industry standard on Azure; cheap |
 | Processing and warehouse | **Databricks** (Free Edition first), PySpark + SQL, **Delta Lake**, medallion layers | The main skill to learn; what Azure data jobs ask for |
+| Incremental loads | Auto Loader (Phase 2) | "Only process new files"; streaming ideas without Kafka (decision 0002) |
+| Serving-layer modelling | dbt (`dbt-databricks`, Phase 3) | Star schema as tested SQL models in Git (decision 0002) |
 | Pipelines and quality | Lakeflow Declarative Pipelines (formerly Delta Live Tables) with expectations, or plain notebooks/jobs + Pandera if not available in Free Edition | Data quality checks run with every load |
-| Orchestration | Databricks Jobs (batch); Azure Function timer (live) | Each tool does what it is good at |
+| Orchestration | Databricks Jobs (batch and collector); live 15-min scoring host decided in Phase 6 | Each tool does what it is good at |
 | Deploy Databricks code | Databricks Asset Bundles + GitHub | Code in Git, not only in notebooks |
 | Model | LightGBM, scikit-learn, MLflow | Strong on tabular time features; tracks experiments |
 | LLM | DeepSeek (Syakir's key) behind one small interface; compare one other model | Cheap; swappable |
