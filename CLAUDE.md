@@ -64,7 +64,7 @@ Claude does the typing; Syakir owns the decisions and the merge.
 2. **Code + tests** in small pieces. A Claude Code hook runs ruff on every edited `.py` file.
 3. **Checks before a PR:** `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`. All must pass.
 4. **Self-review:** run `/code-review` on the change and fix real findings. Flag any problem with the code **or the plan** to Syakir as a question.
-5. **Open a PR** using `.github/pull_request_template.md`: what, why (design + trade-offs), how to verify, concepts to learn, one quiz question, what a reviewer would flag. Ask before `git push` and `gh pr create`.
+5. **Open a PR** using `.github/pull_request_template.md`: what, why (design + trade-offs), how to verify, concepts to learn. No quiz or reviewer-notes sections, and no "Generated with Claude Code" line or co-author trailer in PRs or commits. Ask before `git push` and `gh pr create`.
 6. **Syakir reviews and merges.** Claude never merges.
 
 Syakir is still asked for: design decisions (Think → Decide, for real choices only, not boilerplate), cloud setup and logins, anything that costs money, and every push or merge.

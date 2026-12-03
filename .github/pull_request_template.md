@@ -13,12 +13,6 @@ uv run pytest
 ## Concepts to learn
 <!-- 1–3 ideas this PR uses, one line each, with the plain-language meaning first -->
 
-## Quiz question
-<!-- One question to check understanding. Answer it in a PR comment before merging. -->
-
-## What a senior reviewer would flag
-<!-- Known limits, shortcuts, follow-ups -->
-
 ## Checklist
 - [ ] CI is green
 - [ ] Tests added or updated for new logic
