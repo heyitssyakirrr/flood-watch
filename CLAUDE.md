@@ -56,7 +56,20 @@ Syakir can switch the speed at any time:
 - **"learn mode"** (default for data engineering and data science): full Think → Decide → Build → Review.
 - **"fast mode"** (default for boilerplate, config, and things he already knows): just build it, with a 1–2 line explanation. Still record important decisions.
 
-### 4.3 End of every phase
+### 4.3 Build loop (from Phase 1)
+
+Claude does the typing; Syakir owns the decisions and the merge.
+
+1. **Branch per task:** `phase<N>/<short-name>`. Never commit straight to `main` (branch protection blocks merges without green CI).
+2. **Code + tests** in small pieces. A Claude Code hook runs ruff on every edited `.py` file.
+3. **Checks before a PR:** `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`. All must pass.
+4. **Self-review:** run `/code-review` on the change and fix real findings. Flag any problem with the code **or the plan** to Syakir as a question.
+5. **Open a PR** using `.github/pull_request_template.md`: what, why (design + trade-offs), how to verify, concepts to learn, one quiz question, what a reviewer would flag. Ask before `git push` and `gh pr create`.
+6. **Syakir reviews and merges.** Claude never merges.
+
+Syakir is still asked for: design decisions (Think → Decide, for real choices only, not boilerplate), cloud setup and logins, anything that costs money, and every push or merge.
+
+### 4.4 End of every phase
 
 Stop and wait for Syakir's go-ahead before the next phase. Give:
 1. **What was built** (3–5 bullets) and what is left.
@@ -65,7 +78,7 @@ Stop and wait for Syakir's go-ahead before the next phase. Give:
 4. **A 3-sentence "client summary"**: how a consultant would explain this phase to a non-technical client.
 5. Update `docs/progress.md` (status, decisions, open issues).
 
-### 4.4 How to explain things
+### 4.5 How to explain things
 
 - Plain language first, then the technical term. Example: "a table that stores every version of a row (this is called *SCD Type 2*)".
 - Short. Maximum about 10 lines of explanation before code or a question.
