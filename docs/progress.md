@@ -13,10 +13,10 @@ Update this file at the end of every session and every phase.
 | 3 | Local JPS spike: one month for `3115084_` saved as raw JSON | Done (1 Dec): 2,692 readings, peak 18.47 m on 17 Oct 2026 |
 | 4 | Databricks Free Edition sign-up + tour | Done (2 Dec) |
 | 5 | Cloud reach test from Databricks Free Edition notebook | Done (2 Dec): **works**. Runs on AWS US (Amazon IP 3.145.x); station list 200 JSON 1.3 MB in 1.3 s; one month 200, 914,877 bytes (identical to home PC) in 2.1 s. JPS is served through a CDN (23.33.x), so no geo-block seen. GitHub Actions test no longer needed |
-| 6 | Set up dev automation (hooks, CI, PR loop) | In review: PR from branch `phase0/dev-automation` |
-| 7 | Decision records 0003 (collector), 0004 (raw storage), 0005 (Python 3.12, public repo) + end of phase | To do |
+| 6 | Set up dev automation (hooks, CI, PR loop) | Done (3 Dec): PR #1 merged; CI + branch protection (`protect-main` ruleset) on `main` |
+| 7 | Decision records 0004 (raw storage), 0005 (Python 3.12, public repo) | Done (3 Dec), PR #2. Phase close (`/end-phase`) next |
 
-Azure: no account. Chosen option C: free cloud tests first; Azure free account only if those fail.
+Azure: no account and not needed for now (decisions 0003, 0004). Budget alert skipped because no Azure resources exist.
 
 Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
@@ -29,15 +29,16 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Set up the repo (uv, ruff, pytest, pre-commit).
-2. Azure reach test (Malaysia West and Southeast Asia).
-3. Databricks Free Edition checks (ADLS access, outside web access, declarative pipelines).
+1. Close Phase 0 with `/end-phase`.
+2. Phase 1: JPS client with retries, history backfill (8 key stations, 2017 → now), upload to the Volume, collector job every 3 h.
 
 ## Open questions
 
 - ~~Can the cloud reach JPS?~~ Yes, from Databricks Free Edition (AWS US), 2 Dec 2026.
 - Can Free Edition run a job every 15 minutes within fair-use limits? (test in Phase 1)
-- Does Databricks Free Edition allow reading from ADLS Gen2, and are Lakeflow Declarative Pipelines available? (Phase 0)
+- ~~ADLS Gen2 from Free Edition?~~ Not needed: raw layer in a Databricks Volume (decision 0004).
+- Lakeflow Declarative Pipelines: docs say "one active pipeline per pipeline type" on Free Edition, so available; confirm hands-on in Phase 2.
+- Does dbt run on the Free Edition SQL warehouse? (before Phase 3)
 - Are the rain last-7-days endpoints working? (Phase 1)
 
 ## Decisions
@@ -49,3 +50,5 @@ See `docs/decisions/`.
 | 0001 | Use JPS Public InfoBanjir as the main data source | Accepted |
 | 0002 | Add Auto Loader (Phase 2) and dbt (Phase 3); no Kafka/Airflow; Power BI decided in Phase 8 | Accepted |
 | 0003 | Collector: backfill once from PC + Databricks Job every 3 h; 15-min live host decided in Phase 6 | Accepted |
+| 0004 | Raw layer in a Databricks Volume (gzip JSON) + local backup | Accepted |
+| 0005 | Python 3.12 pinned; public repo from day one | Accepted |

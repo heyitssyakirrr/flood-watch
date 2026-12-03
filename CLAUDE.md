@@ -115,9 +115,9 @@ Main source: **JPS Public InfoBanjir** (`https://publicinfobanjir.water.gov.my`)
 
 ```
 JPS Public InfoBanjir
-   │  (collector: every 15 min live + one-time history backfill)
+   │  (one-time history backfill + collector every 3 h; 15-min live scoring from Phase 6)
    ▼
-Raw layer (bronze)      raw JSON exactly as received, never edited   → ADLS Gen2 / Databricks Volume
+Raw layer (bronze)      raw JSON exactly as received, never edited   → Databricks Volume
    ▼
 Clean layer (silver)    typed, deduplicated, resampled to 15 min, cleaning rules applied → Delta tables
    ▼
@@ -137,7 +137,7 @@ Delivery                Telegram channel/bot, Streamlit dashboard
 | Language and env | Python 3.11+, uv, Git, GitHub | Standard, fast, reproducible |
 | Collector (live) | Databricks scheduled Job every 3 hours (last-7-days endpoints); backup: local Python collector on Syakir's PC (Task Scheduler). 15-minute live scoring host decided again in Phase 6 | Decision 0003, based on the Phase 0 reach test (Databricks Free Edition reaches JPS). The local option is like Azure Data Factory's *self-hosted integration runtime* |
 | History backfill | Python script run from Syakir's PC (proven to work) | One-time job, ~25 min for 8 stations × 10 years |
-| Raw storage | Azure Data Lake Storage Gen2 (or a Databricks Volume if ADLS cannot connect to the Free Edition) | Industry standard on Azure; cheap |
+| Raw storage | Databricks Volume (Unity Catalog), gzip JSON; local backup copy of the backfill | Decision 0004: free, works with Free Edition, Auto Loader reads it directly. ADLS Gen2 is the usual choice on Azure |
 | Processing and warehouse | **Databricks** (Free Edition first), PySpark + SQL, **Delta Lake**, medallion layers | The main skill to learn; what Azure data jobs ask for |
 | Incremental loads | Auto Loader (Phase 2) | "Only process new files"; streaming ideas without Kafka (decision 0002) |
 | Serving-layer modelling | dbt (`dbt-databricks`, Phase 3) | Star schema as tested SQL models in Git (decision 0002) |
