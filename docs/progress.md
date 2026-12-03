@@ -13,7 +13,7 @@ Update this file at the end of every session and every phase.
 | 3 | Local JPS spike: one month for `3115084_` saved as raw JSON | Done (1 Dec): 2,692 readings, peak 18.47 m on 17 Oct 2026 |
 | 4 | Databricks Free Edition sign-up + tour | Done (2 Dec) |
 | 5 | Cloud reach test from Databricks Free Edition notebook | Done (2 Dec): **works**. Runs on AWS US (Amazon IP 3.145.x); station list 200 JSON 1.3 MB in 1.3 s; one month 200, 914,877 bytes (identical to home PC) in 2.1 s. JPS is served through a CDN (23.33.x), so no geo-block seen. GitHub Actions test no longer needed |
-| 6 | Set up dev automation (hooks, CI, PR loop) | To do |
+| 6 | Set up dev automation (hooks, CI, PR loop) | In review: PR from branch `phase0/dev-automation` |
 | 7 | Decision records 0003 (collector), 0004 (raw storage), 0005 (Python 3.12, public repo) + end of phase | To do |
 
 Azure: no account. Chosen option C: free cloud tests first; Azure free account only if those fail.
