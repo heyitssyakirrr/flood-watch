@@ -15,12 +15,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
-from pathlib import Path
 from typing import Any, Self
 
 import httpx
 
-from floodwatch.config import PROJECT_ROOT, load_yaml
+from floodwatch.config import load_yaml
 
 logger = logging.getLogger(__name__)
 
@@ -167,18 +166,3 @@ class JpsClient:
 
         logger.error("%s gave up after %d attempts", label, attempts)
         raise JpsError(f"{label}: {problem}")
-
-
-def raw_path(sensor: str, station_id: str, year: int, month: int) -> Path:
-    """Where one raw response is saved.
-
-    Example: ``data/raw/jps/water_level/station=3115084_/month=2026-10.json``
-    """
-    root = PROJECT_ROOT / load_yaml("settings")["paths"]["raw_local"]
-    return root / sensor / f"station={station_id}" / f"month={year:04d}-{month:02d}.json"
-
-
-def save_raw(result: FetchResult, path: Path) -> None:
-    """Write the response bytes exactly as received. Raw data is never edited."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(result.body)
