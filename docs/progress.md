@@ -8,11 +8,11 @@ Update this file at the end of every session and every phase.
 
 | # | Step | Status |
 |---|---|---|
-| 1 | JPS client: all endpoints, retries, reply checks, tests | Built (12 Dec), in review |
-| 2 | File layout and naming (decision 0006) | Next |
-| 3 | History backfill, 2017 → now, with counts per station-month | |
+| 1 | JPS client: all endpoints, retries, reply checks, tests | Done (12 Dec), PR #4 |
+| 2 | File layout and naming (decision 0006) | Done (12 Dec) |
+| 3 | History backfill, 2017 → now, with counts per station-month | Script built and tried on 8 files (12 Dec); full run next |
 | 4 | Create the Volume and upload the files | |
-| 5 | Collector job every 3 h + daily station list | |
+| 5 | Collector job every 3 h, daily station list, monthly full-month job. **Start within 3 days of the partial-month download** | |
 | 6 | Health check, then 48 hours without gaps | |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
@@ -43,8 +43,8 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Merge the JPS client PR.
-2. Decide the file layout (decision 0006), then run the backfill.
+1. Merge the backfill PR, then run `uv run python collector/backfill.py` on Syakir's PC.
+2. Review the counts, then create the Volume and upload.
 
 ## Open questions
 
@@ -68,3 +68,4 @@ See `docs/decisions/`.
 | 0003 | Collector: backfill once from PC + Databricks Job every 3 h; 15-min live host decided in Phase 6 | Accepted |
 | 0004 | Raw layer in a Databricks Volume (gzip JSON) + local backup | Accepted |
 | 0005 | Python 3.12 pinned; public repo from day one | Accepted |
+| 0006 | Raw files by station then time; one partial file for the current month; monthly full-month job | Accepted |

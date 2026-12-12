@@ -16,5 +16,10 @@ jps:
   datafreq_minutes: 15
   timezone: Asia/Kuala_Lumpur
 
+backfill:
+  first_month: "2017-01"  # 15-minute readings start in 2017
+  max_failures_in_a_row: 10  # then stop: JPS is down or refusing us
+
 paths:
   raw_local: data/raw/jps
+  reports: data/reports
