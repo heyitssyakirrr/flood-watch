@@ -33,9 +33,9 @@ Steps:
 1. `JpsClient`: one function per endpoint, timeout, retry with growing wait, max 3–4 requests at once, logging.
 2. **Backfill:** 8 key stations, river level + rain, Jan 2017 → now, month by month. Save each response as raw JSON with a clear path, e.g. `raw/jps/water_level/station=3115084_/month=2026-10.json`. Skip months already saved (repeatable).
 3. Also save the station list daily (it holds live status and thresholds).
-4. **Live collector:** every 3 hours, last-7-days endpoints for the key stations → raw layer (gzip). Runs as a Databricks scheduled Job; home PC as backup (decision 0003). Measure run time and quota use. Compare live readings with history-endpoint readings for the same hours (training-serving skew check). The 15-minute live setup is decided in Phase 6.
+4. **Live collector:** every 3 hours, recent endpoints for the key stations (river: last 7 days; rain: last 3 days) → raw layer (gzip). Runs as a Databricks scheduled Job; home PC as backup (decision 0003). Measure run time and quota use. Compare live readings with history-endpoint readings for the same hours (training-serving skew check). The 15-minute live setup is decided in Phase 6.
 5. Simple health check: if no new file for 1 hour, send Syakir a message (email or Telegram).
-6. Upload raw files to the raw layer (ADLS or Volume).
+6. Upload raw files to the raw layer (Databricks Volume, decision 0004).
 
 Learn: API ingestion patterns, idempotent loads, partitioned file layout, why raw is never edited, retries and backoff, scheduling.
 
