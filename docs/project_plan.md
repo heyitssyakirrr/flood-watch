@@ -50,6 +50,7 @@ Done when: backfill complete and logged (counts per station-month); live collect
 **Goal:** turn raw JSON into trustworthy, tested Delta tables.
 
 Steps:
+0. **Data profiling first** (Databricks notebook, before writing any rule). Answer: is the 100% filled rain in 2017-2019 real, or zeros stored instead of missing (did the river rise while rain said 0)? When are stations offline, and all at once or one by one? Which values are impossible? Which years are good enough to train on?
 1. Read raw JSON in Databricks (PySpark) into `clean.water_level_15min` and `clean.rain_15min`, using **Auto Loader** so each run only processes new raw files (decision 0002).
 2. Apply the cleaning rules from `docs/data_source_jps.md` section 8, one function per rule, each with a pytest test using a tiny hand-made example.
 3. Add quality flags instead of deleting (`is_spike`, `is_missing`, `suspect_zero_fill`), so decisions stay visible.
@@ -101,7 +102,7 @@ Steps:
 
 Learn: time-series EDA, class imbalance, label design, data leakage.
 
-Decisions: main horizon (60 min suggested); stations in training; train/validation/test years (e.g. train 2017–2023, validate 2024, test 2025–2026).
+Decisions: main horizon (60 min suggested); stations in training; train/validation/test years (e.g. train 2017–2023, validate 2024, test 2025–2026; check the Phase 2 profiling first, because 2017–2019 rain looks falsely complete).
 
 Done when: label table built in the serving layer; findings written; split decided.
 

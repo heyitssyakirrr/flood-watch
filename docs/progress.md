@@ -10,9 +10,9 @@ Update this file at the end of every session and every phase.
 |---|---|---|
 | 1 | JPS client: all endpoints, retries, reply checks, tests | Done (12 Dec), PR #4 |
 | 2 | File layout and naming (decision 0006) | Done (12 Dec) |
-| 3 | History backfill, 2017 → now, with counts per station-month | Script built and tried on 8 files (12 Dec); full run next |
-| 4 | Create the Volume and upload the files | |
-| 5 | Collector job every 3 h, daily station list, monthly full-month job. **Start within 3 days of the partial-month download** | |
+| 3 | History backfill, 2017 → now, with counts per station-month | Done (12 Dec, 20:41-21:06), PR #5: 1,920 files, 53 MB, 0 failed, 18 with no data |
+| 4 | Create the Volume and upload the files | Done (12 Dec): `/Volumes/floodwatch/raw/jps`; all 1,920 files identical to the PC copies (SHA-256) |
+| 5 | Collector job every 3 h, daily station list, monthly full-month job. **Must run before 15 Dec 2026, 20:40** (3 days after the partial-month download), or download newer partial files first | Next |
 | 6 | Health check, then 48 hours without gaps | |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
@@ -43,8 +43,21 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Merge the backfill PR, then run `uv run python collector/backfill.py` on Syakir's PC.
-2. Review the counts, then create the Volume and upload.
+1. Build the collector job (every 3 h), the daily station list and the monthly job.
+2. Health check, then 48 hours without gaps.
+
+## Backfill findings (12 Dec 2026)
+
+Share of 15-minute slots with a reading, all 8 key stations:
+
+| | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| River | 76% | 69% | 40% | 48% | 70% | 58% | 75% | 93% | 88% | 84% |
+| Rain | 100% | 100% | 100% | 79% | 68% | 55% | 77% | 97% | 92% | 91% |
+
+- Rain for 2017-2019 is suspiciously complete while the river sensors at the same sites have gaps. Probably zeros stored instead of missing (data problem 4).
+- September 2020 has no rain data at any of the 8 stations.
+- 786 of 960 river months and 883 of 960 rain months are at least 50% filled.
 
 ## Open questions
 
