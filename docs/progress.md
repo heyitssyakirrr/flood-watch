@@ -4,7 +4,12 @@ Update this file at the end of every session and every phase.
 
 ## Current phase
 
-**Phase 0 — Setup and access test.** In progress (started 29 Nov 2026).
+**Phase 1 — Collector and raw layer.** Not started; waiting for Syakir's go-ahead.
+
+## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
+
+"Done when" check: reach-test results recorded (step 5), repo set up (steps 2, 6), one raw JSON file saved (step 3), Databricks workspace answers recorded (step 5 and open questions). All met.
+Changed from the plan: the Azure Function reach test and RM20 budget alert were replaced by a Databricks Free Edition reach test (decision 0003), because there is no Azure account and Databricks reached JPS.
 
 | # | Step | Status |
 |---|---|---|
@@ -14,7 +19,7 @@ Update this file at the end of every session and every phase.
 | 4 | Databricks Free Edition sign-up + tour | Done (2 Dec) |
 | 5 | Cloud reach test from Databricks Free Edition notebook | Done (2 Dec): **works**. Runs on AWS US (Amazon IP 3.145.x); station list 200 JSON 1.3 MB in 1.3 s; one month 200, 914,877 bytes (identical to home PC) in 2.1 s. JPS is served through a CDN (23.33.x), so no geo-block seen. GitHub Actions test no longer needed |
 | 6 | Set up dev automation (hooks, CI, PR loop) | Done (3 Dec): PR #1 merged; CI + branch protection (`protect-main` ruleset) on `main` |
-| 7 | Decision records 0004 (raw storage), 0005 (Python 3.12, public repo) | Done (3 Dec), PR #2. Phase close (`/end-phase`) next |
+| 7 | Decision records 0004 (raw storage), 0005 (Python 3.12, public repo) | Done (3 Dec), PR #2 merged |
 
 Azure: no account and not needed for now (decisions 0003, 0004). Budget alert skipped because no Azure resources exist.
 
@@ -29,7 +34,7 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Close Phase 0 with `/end-phase`.
+1. Syakir's go-ahead to start Phase 1 (`/start-phase 1`).
 2. Phase 1: JPS client with retries, history backfill (8 key stations, 2017 → now), upload to the Volume, collector job every 3 h.
 
 ## Open questions
@@ -40,6 +45,7 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 - Lakeflow Declarative Pipelines: docs say "one active pipeline per pipeline type" on Free Edition, so available; confirm hands-on in Phase 2.
 - Does dbt run on the Free Edition SQL warehouse? (before Phase 3)
 - Are the rain last-7-days endpoints working? (Phase 1)
+- Phase 1 plan step 5 says "alert if no new file for 1 hour", but the collector runs every 3 hours. Set the health-check window to match (e.g. 4 hours) when Phase 1 starts.
 
 ## Decisions
 
