@@ -4,7 +4,16 @@ Update this file at the end of every session and every phase.
 
 ## Current phase
 
-**Phase 1 — Collector and raw layer.** Not started; waiting for Syakir's go-ahead.
+**Phase 1 — Collector and raw layer.** In progress (started 12 Dec 2026).
+
+| # | Step | Status |
+|---|---|---|
+| 1 | JPS client: all endpoints, retries, reply checks, tests | Built (12 Dec), in review |
+| 2 | File layout and naming (decision 0006) | Next |
+| 3 | History backfill, 2017 → now, with counts per station-month | |
+| 4 | Create the Volume and upload the files | |
+| 5 | Collector job every 3 h + daily station list | |
+| 6 | Health check, then 48 hours without gaps | |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
 
@@ -34,8 +43,8 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Syakir's go-ahead to start Phase 1 (`/start-phase 1`).
-2. Phase 1: JPS client with retries, history backfill (8 key stations, 2017 → now), upload to the Volume, collector job every 3 h.
+1. Merge the JPS client PR.
+2. Decide the file layout (decision 0006), then run the backfill.
 
 ## Open questions
 
@@ -44,7 +53,8 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 - ~~ADLS Gen2 from Free Edition?~~ Not needed: raw layer in a Databricks Volume (decision 0004).
 - Lakeflow Declarative Pipelines: docs say "one active pipeline per pipeline type" on Free Edition, so available; confirm hands-on in Phase 2.
 - Does dbt run on the Free Edition SQL warehouse? (before Phase 3)
-- Are the rain last-7-days endpoints working? (Phase 1)
+- ~~Are the recent rain endpoints working?~~ Yes, 12 Dec 2026. We use the 3-day one (same fields as the rain history).
+- Did the threshold levels change over time? `severity` in 2005 does not match today's levels. (Phase 4, before labels)
 - Phase 1 plan step 5 says "alert if no new file for 1 hour", but the collector runs every 3 hours. Set the health-check window to match (e.g. 4 hours) when Phase 1 starts.
 
 ## Decisions

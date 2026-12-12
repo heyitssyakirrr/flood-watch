@@ -135,7 +135,7 @@ Delivery                Telegram channel/bot, Streamlit dashboard
 | Layer | Tool | Why |
 |---|---|---|
 | Language and env | Python 3.11+, uv, Git, GitHub | Standard, fast, reproducible |
-| Collector (live) | Databricks scheduled Job every 3 hours (last-7-days endpoints); backup: local Python collector on Syakir's PC (Task Scheduler). 15-minute live scoring host decided again in Phase 6 | Decision 0003, based on the Phase 0 reach test (Databricks Free Edition reaches JPS). The local option is like Azure Data Factory's *self-hosted integration runtime* |
+| Collector (live) | Databricks scheduled Job every 3 hours (recent endpoints: river last 7 days, rain last 3 days); backup: local Python collector on Syakir's PC (Task Scheduler). 15-minute live scoring host decided again in Phase 6 | Decision 0003, based on the Phase 0 reach test (Databricks Free Edition reaches JPS). The local option is like Azure Data Factory's *self-hosted integration runtime* |
 | History backfill | Python script run from Syakir's PC (proven to work) | One-time job, ~25 min for 8 stations × 10 years |
 | Raw storage | Databricks Volume (Unity Catalog), gzip JSON; local backup copy of the backfill | Decision 0004: free, works with Free Edition, Auto Loader reads it directly. ADLS Gen2 is the usual choice on Azure |
 | Processing and warehouse | **Databricks** (Free Edition first), PySpark + SQL, **Delta Lake**, medallion layers | The main skill to learn; what Azure data jobs ask for |

@@ -12,7 +12,7 @@ EDA dashboard: https://claude.ai/artifact/Gt4xY1oriBHXDJHBScgZ8y
 - Not an official API. Addresses sit under the site's WordPress theme (`/wp-content/themes/enlighten/...`) and **could change without notice**.
 - No licence or terms of use found. `robots.txt` returns 403.
   → Credit "Data: Jabatan Pengairan dan Saliran (JPS) Malaysia, Public InfoBanjir". Show derived results; do not re-host the full raw dataset.
-- **Network:** works from a normal Malaysian home connection. **Azure (Southeast Asia or Malaysia West) is not tested yet.** The earlier failed test came from Claude's own sandbox network, not from JPS.
+- **Network:** works from a normal Malaysian home connection. Also works from Databricks Free Edition (AWS, US), tested 2 Dec 2026. Azure is not tested.
 - A browser-like `User-Agent` header is a sensible default. Add a contact note in the header if possible.
 
 ## 2. Endpoints
@@ -23,7 +23,7 @@ EDA dashboard: https://claude.ai/artifact/Gt4xY1oriBHXDJHBScgZ8y
 | 2 | River level history | `/wp-content/themes/enlighten/query/searchresultwaterleveldtlead.php?station=<ID>&from=<DD/MM/YYYY HH:mm>&to=<DD/MM/YYYY HH:mm>&datafreq=15` | Max ~31 days per request |
 | 3 | Rainfall history | `/wp-content/themes/enlighten/query/searchresultrainfalldthourlylead.php?extra=&station=<ID>&from=<...>&to=<...>&datafreq=15` | Max ~31 days per request |
 | 4 | River level, last 7 days | `/wp-content/themes/enlighten/query/getwaterlevellast7dayslead.php?extra=&station=<ID>` | ~220 KB; for the live collector |
-| 5 | Rain, last 7 / 3 days | `.../query/getrainfalllast7days.php`, `.../query/getrainfalllast3dayslead.php` | Seen in page source; **not tested yet** |
+| 5 | Rain, last 7 / 3 days | `.../query/getrainfalllast7days.php`, `.../query/getrainfalllast3dayslead.php` | Both work (tested 12 Dec 2026). **We use the 3-day one:** same field names as the rain history, including `c15min`. The 7-day one returns a plain array with other names (`date_time`, `clean_rainfall`) and no `c15min` |
 | 6 | Live state table (HTML) | `/index.php/aras-air/data-paras-air/aras-air-data/?state=SEL&district=ALL&station=ALL&lang=en` | HTML, not JSON; backup only |
 
 URL-encode the `from`/`to` values (they contain `/`, a space and `:`).
@@ -61,6 +61,8 @@ A JSON array. Field names are single letters:
 
 - Thresholds **and readings** (`clean`, `raw`, `ecm`, `final`) are **strings** (e.g. `"14.67"`); convert to numbers. Confirmed 1 Dec 2026.
 - The response is JSON but is labelled `Content-Type: text/html`; check the body, not the header.
+- **No data:** JPS replies 200 OK with the invalid JSON `{"count":0},]}No result`. This means "nothing for this station and period", not an error. An unknown station ID gives the same reply. Seen on all history and recent endpoints tested, 12 Dec 2026.
+- **`severity` may follow the threshold levels of that time, not today's:** in Jan 2005, `3115084_` shows `SL_ALT` at 14.9 m, but Alert is 16.4 m today. Check this before building labels (Phase 4).
 - `severity`: `SL_NML` Normal, `SL_ALT` Alert, `SL_WRN` Warning, `SL_DNG` Danger, `ERROR`, or `"0"` for an empty slot.
 - Use `clean` as the level. Keep the other fields in the raw layer.
 - Results come on a **5-minute grid**; most slots are empty. A full 31-day month at 15-minute readings has 2,976 valid readings.
