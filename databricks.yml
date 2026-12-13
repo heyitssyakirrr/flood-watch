@@ -1,0 +1,45 @@
+# Databricks bundle: which code and jobs to deploy, and where (decision 0007).
+#   databricks bundle deploy            test copy, schedules paused, its own Volume
+#   databricks bundle deploy -t prod    the real jobs
+# The workspace address comes from your own login (databricks auth login), so it is not in Git.
+bundle:
+  name: flood-watch
+
+include:
+  - databricks/jobs/*.yml
+
+# Leave out what the jobs do not need. Everything in .gitignore (data, .env) is left out as well.
+sync:
+  exclude:
+    - ".*"
+    - ".*/**"
+    - CLAUDE.md
+    - uv.lock
+    - docs/**
+    - tests/**
+    - databricks/**
+
+variables:
+  raw_root:
+    description: Where the raw layer is saved
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      raw_root: /Volumes/floodwatch/raw/jps_dev
+    resources:
+      volumes:
+        jps_dev:
+          catalog_name: floodwatch
+          schema_name: raw
+          name: jps_dev
+          volume_type: MANAGED
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      raw_root: /Volumes/floodwatch/raw/jps

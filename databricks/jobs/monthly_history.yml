@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    monthly_history:
+      name: floodwatch-monthly-history
+      description: On the 2nd, download the full month that just ended.
+      schedule:
+        quartz_cron_expression: "0 40 4 2 * ?"  # 04:40 on the 2nd
+        timezone_id: Asia/Kuala_Lumpur
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      tasks:
+        - task_key: collect_month
+          spark_python_task:
+            python_file: ../../collector/collect_month.py
+            parameters: ["--root", "${var.raw_root}"]
+          environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - --editable ${workspace.file_path}

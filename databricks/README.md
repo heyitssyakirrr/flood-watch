@@ -23,3 +23,25 @@ How the raw layer was created on Free Edition (12 Dec 2026). Run once from the r
    ```
 
 In Databricks, the files are under **Catalog → floodwatch → raw → Volumes → jps**. The layout is in `docs/decisions/0006-raw-file-layout.md`.
+
+## Jobs
+
+The jobs are described in `databricks.yml` and `databricks/jobs/` (decision 0007).
+
+| Job | Runs (Malaysia time) | Script |
+|---|---|---|
+| `floodwatch-collector` | Every 3 hours, from 00:10 | `collector/collect_recent.py` |
+| `floodwatch-monthly-history` | 04:40 on the 2nd of each month | `collector/collect_month.py` |
+
+Test copy (schedules paused, saves to the Volume `jps_dev`):
+
+```powershell
+databricks bundle deploy
+databricks bundle run collector
+```
+
+Real jobs (schedules on, saves to the Volume `jps`):
+
+```powershell
+databricks bundle deploy -t prod
+```

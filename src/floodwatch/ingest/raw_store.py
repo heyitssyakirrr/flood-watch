@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import os
+from datetime import date, datetime
 from pathlib import Path
 
 
@@ -24,6 +25,17 @@ def history_path(
     if partial_to_day is not None:
         name += f"-partial-to-{partial_to_day:02d}"
     return root / "history" / sensor / f"station={station_id}" / f"{name}.json.gz"
+
+
+def recent_path(root: Path, sensor: str, station_id: str, run_time: datetime) -> Path:
+    """Path of one station's recent readings, as downloaded by the collector at ``run_time``."""
+    folder = root / "recent" / sensor / f"station={station_id}" / f"date={run_time:%Y-%m-%d}"
+    return folder / f"time={run_time:%H%M}.json.gz"
+
+
+def station_list_path(root: Path, day: date) -> Path:
+    """Path of the station list saved on one day."""
+    return root / "station_list" / f"date={day:%Y-%m-%d}.json.gz"
 
 
 def write_raw(path: Path, body: bytes) -> None:

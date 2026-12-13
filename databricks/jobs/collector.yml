@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    collector:
+      name: floodwatch-collector
+      description: Every 3 hours, save recent river (7 days) and rain (3 days) readings.
+      schedule:
+        quartz_cron_expression: "0 10 0/3 * * ?"  # 00:10, 03:10, 06:10 ...
+        timezone_id: Asia/Kuala_Lumpur
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      performance_target: STANDARD  # slower start, less quota
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      tasks:
+        - task_key: collect_recent
+          spark_python_task:
+            python_file: ../../collector/collect_recent.py
+            parameters: ["--root", "${var.raw_root}"]
+          environment_key: default
+          max_retries: 0  # the JPS client already retries each request
+          disable_auto_optimization: true  # otherwise serverless retries a failed run by itself
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"  # Python 3.12, same as the PC (decision 0005)
+            dependencies:
+              - --editable ${workspace.file_path}
