@@ -25,4 +25,4 @@ resources:
           spec:
             environment_version: "4"  # Python 3.12, same as the PC (decision 0005)
             dependencies:
-              - --editable ${workspace.file_path}
+              - --editable ${workspace.file_path}  # installs the libraries in pyproject.toml

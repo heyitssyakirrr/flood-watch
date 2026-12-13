@@ -10,9 +10,14 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+# Databricks runs this file inside a Python that is already running, which does not see the
+# installed floodwatch package. So point it to src/ ourselves. On the PC this changes nothing.
+sys.path.insert(0, str(Path(sys.argv[0]).resolve().parents[1] / "src"))
 
 from floodwatch.config import PROJECT_ROOT, key_stations, load_yaml
 from floodwatch.ingest.backfill import run_backfill

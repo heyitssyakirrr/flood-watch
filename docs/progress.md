@@ -12,7 +12,7 @@ Update this file at the end of every session and every phase.
 | 2 | File layout and naming (decision 0006) | Done (12 Dec) |
 | 3 | History backfill, 2017 → now, with counts per station-month | Done (12 Dec, 20:41-21:06), PR #5: 1,920 files, 53 MB, 0 failed, 18 with no data |
 | 4 | Create the Volume and upload the files | Done (12 Dec): `/Volumes/floodwatch/raw/jps`; all 1,920 files identical to the PC copies (SHA-256) |
-| 5 | Collector job every 3 h, daily station list, monthly full-month job (decision 0007). **Must run by the end of 15 Dec 2026**, or download newer partial files first | Code and tests done (13 Dec); not deployed yet |
+| 5 | Collector job every 3 h, daily station list, monthly full-month job (decision 0007). **Must run by the end of 15 Dec 2026**, or download newer partial files first | Collector works in the test copy on Databricks (13 Dec, 23:23): 17 files, 0 failed, 16 s of work, about 3.5 min including start-up. Monthly job not run there yet. Real copy (`prod`) not deployed |
 | 6 | Health check, then 48 hours without gaps | |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
@@ -43,14 +43,15 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Deploy the test copy (`dev`), run it once, then deploy `prod`.
-2. Health check, then 48 hours without gaps.
+1. Run the monthly job once in the test copy (`dev`), then deploy `prod`.
+2. Check how much Free Edition quota the collector uses after a few days.
+3. Health check, then 48 hours without gaps.
 
-## Recent vs history readings (13 Dec 2026, one run at 14:22)
+## Recent vs history readings (13 Dec 2026, runs at 14:22 and 23:23)
 
 - **Same values:** for the hours found in both, all readings match at all 8 stations, river and rain (training-serving skew check).
-- **Rain window starts at midnight:** the run on 13 Dec returned rain from 10 Dec 00:05, so "last 3 days" is a little longer than 72 hours.
-- **Readings arrive late:** the newest reading was 7 to 52 minutes old, depending on the station. This uses up part of the 30-60 minute lead time, so measure it over many runs before Phase 5 fixes the model target.
+- **Rain window starts at midnight:** both runs on 13 Dec returned rain from early on 10 Dec, so "last 3 days" is a little longer than 72 hours.
+- **Readings arrive late:** the newest reading was 7 to 52 minutes old at 14:22, and 8 to 38 minutes old at 23:23, depending on the station. This uses up part of the 30-60 minute lead time, so measure it over many runs before Phase 5 fixes the model target.
 
 ## Backfill findings (12 Dec 2026)
 

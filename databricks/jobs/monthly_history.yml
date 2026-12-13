@@ -25,4 +25,4 @@ resources:
           spec:
             environment_version: "4"
             dependencies:
-              - --editable ${workspace.file_path}
+              - --editable ${workspace.file_path}  # installs the libraries in pyproject.toml
