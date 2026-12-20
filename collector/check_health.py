@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from databricks.sdk import WorkspaceClient
+from databricks.sdk.config import Config
 from databricks.sdk.errors import NotFound
 
 from floodwatch.config import key_stations, load_yaml
@@ -33,7 +34,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    client = WorkspaceClient()  # reads the login from environment variables
+    # The login comes from environment variables. Retries are short, so when Databricks is down the
+    # check fails by itself (and sends an email) before GitHub cancels it.
+    client = WorkspaceClient(
+        config=Config(retry_timeout_seconds=settings["health"]["retry_timeout_seconds"])
+    )
 
     def list_folder(folder: Path) -> list[str]:
         try:
