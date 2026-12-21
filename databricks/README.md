@@ -70,7 +70,7 @@ databricks grants update volume floodwatch.raw.jps --json '{\"changes\":[{\"prin
 
 The secret is made by hand and goes straight into GitHub. It is never saved in a file:
 
-1. In Databricks: **Settings → Identity and access → Service principals → floodwatch-health-check → Secrets → Generate secret**.
+1. In Databricks: **Settings → Identity and access → Service principals → floodwatch-health-check → Secrets → Generate secret**. Lifetime 365 days; scope **Other APIs → files → Read** (the token can only read files; it must match `health.robot_scopes` in `config/settings.yaml`).
 2. In GitHub: **repo Settings → Secrets and variables → Actions → New repository secret**, three times:
 
    | Secret | Value |

@@ -23,6 +23,7 @@ backfill:
 health:  # decision 0008
   max_age_hours: 7  # two collector runs missed in a row
   retry_timeout_seconds: 60  # per request; keep well below timeout-minutes in health-check.yml
+  robot_scopes: ["files:read"]  # must match the scope of the robot user's secret
 
 paths:
   raw_local: data/raw/jps

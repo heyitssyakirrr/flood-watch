@@ -10,6 +10,7 @@ On this PC, with your own Databricks login:
 from __future__ import annotations
 
 import argparse
+import os
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -35,9 +36,16 @@ def main() -> None:
     args = parser.parse_args()
 
     # The login comes from environment variables. Retries are short, so when Databricks is down the
-    # check fails by itself (and sends an email) before GitHub cancels it.
+    # check fails by itself (and sends an email) before GitHub cancels it. The robot user's secret
+    # only allows reading files, so its login must ask for exactly that scope. A personal login
+    # (CLI profile) keeps its own scopes.
+    health = settings["health"]
+    robot_login = bool(os.environ.get("DATABRICKS_CLIENT_ID"))
     client = WorkspaceClient(
-        config=Config(retry_timeout_seconds=settings["health"]["retry_timeout_seconds"])
+        config=Config(
+            retry_timeout_seconds=health["retry_timeout_seconds"],
+            scopes=health["robot_scopes"] if robot_login else None,
+        )
     )
 
     def list_folder(folder: Path) -> list[str]:
