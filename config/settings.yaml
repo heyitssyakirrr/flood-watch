@@ -20,6 +20,12 @@ backfill:
   first_month: "2017-01"  # 15-minute readings start in 2017
   max_failures_in_a_row: 10  # then stop: JPS is down or refusing us
 
+health:  # decision 0008
+  max_age_hours: 7  # two collector runs missed in a row
+  retry_timeout_seconds: 60  # per request; keep well below timeout-minutes in health-check.yml
+  robot_scopes: ["files:read"]  # must match the scope of the robot user's secret
+
 paths:
   raw_local: data/raw/jps
+  raw_volume: /Volumes/floodwatch/raw/jps  # same as raw_root of the prod target in databricks.yml
   reports: data/reports

@@ -1,0 +1,39 @@
+# Health check: are new files still arriving on Databricks? (decision 0008)
+# It runs here and not on Databricks, so it still works when Databricks stops starting jobs.
+# When it fails, GitHub emails the person who created the schedule.
+name: Health check
+
+on:
+  schedule:
+    - cron: "37 */6 * * *"  # every 6 hours; not on the hour, when GitHub is busiest
+  workflow_dispatch:  # the "Run workflow" button
+    inputs:
+      max_age_hours:
+        description: Oldest allowed file, in hours (0 tests the alarm; empty uses settings.yaml)
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: raw layer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:  # actions are pinned to exact versions, because this job uses a secret
+      - name: Get the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
+        with:
+          enable-cache: true
+
+      - name: Check the raw layer
+        env:  # a service principal that can only read the raw Volume
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          MAX_AGE_HOURS: ${{ inputs.max_age_hours }}
+        run: >
+          uv run --locked --no-dev --group health
+          python collector/check_health.py ${MAX_AGE_HOURS:+--max-age-hours "$MAX_AGE_HOURS"}
