@@ -45,3 +45,38 @@ Real jobs (schedules on, saves to the Volume `jps`):
 ```powershell
 databricks bundle deploy -t prod
 ```
+
+## Health check robot user
+
+GitHub checks the raw layer every 6 hours (decision 0008). It logs in as its own robot user (a *service principal*) that can only read the Volume `jps`. Created on 21 Dec 2026:
+
+```powershell
+databricks service-principals create --display-name floodwatch-health-check
+```
+
+It gets the three read permissions below, nothing more. `<application-id>` is the `applicationId` that the create command prints.
+
+| What | Permission |
+|---|---|
+| Catalog `floodwatch` | `USE_CATALOG` |
+| Schema `floodwatch.raw` | `USE_SCHEMA` |
+| Volume `floodwatch.raw.jps` | `READ_VOLUME` |
+
+```powershell
+databricks grants update catalog floodwatch --json '{\"changes\":[{\"principal\":\"<application-id>\",\"add\":[\"USE_CATALOG\"]}]}'
+databricks grants update schema floodwatch.raw --json '{\"changes\":[{\"principal\":\"<application-id>\",\"add\":[\"USE_SCHEMA\"]}]}'
+databricks grants update volume floodwatch.raw.jps --json '{\"changes\":[{\"principal\":\"<application-id>\",\"add\":[\"READ_VOLUME\"]}]}'
+```
+
+The secret is made by hand and goes straight into GitHub. It is never saved in a file:
+
+1. In Databricks: **Settings → Identity and access → Service principals → floodwatch-health-check → Secrets → Generate secret**. Lifetime 365 days; scope **Other APIs → files → Read** (the token can only read files; it must match `health.robot_scopes` in `config/settings.yaml`).
+2. In GitHub: **repo Settings → Secrets and variables → Actions → New repository secret**, three times:
+
+   | Secret | Value |
+   |---|---|
+   | `DATABRICKS_HOST` | The workspace address, e.g. `https://dbc-xxxx.cloud.databricks.com` |
+   | `DATABRICKS_CLIENT_ID` | The `applicationId` |
+   | `DATABRICKS_CLIENT_SECRET` | The secret from step 1 |
+
+The secret expires (Databricks shows the date). Before then, make a new one and replace `DATABRICKS_CLIENT_SECRET`. If it expires, the health check fails with a login error, so you get an email.

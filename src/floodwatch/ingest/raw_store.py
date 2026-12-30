@@ -27,10 +27,20 @@ def history_path(
     return root / "history" / sensor / f"station={station_id}" / f"{name}.json.gz"
 
 
+def recent_folder(root: Path, sensor: str, station_id: str) -> Path:
+    """Folder with everything the collector saved for one station and sensor."""
+    return root / "recent" / sensor / f"station={station_id}"
+
+
 def recent_path(root: Path, sensor: str, station_id: str, run_time: datetime) -> Path:
     """Path of one station's recent readings, as downloaded by the collector at ``run_time``."""
-    folder = root / "recent" / sensor / f"station={station_id}" / f"date={run_time:%Y-%m-%d}"
+    folder = recent_folder(root, sensor, station_id) / f"date={run_time:%Y-%m-%d}"
     return folder / f"time={run_time:%H%M}.json.gz"
+
+
+def recent_run_time(date_folder: str, file_name: str) -> datetime:
+    """Read the collector's run time back from the names made by ``recent_path``."""
+    return datetime.strptime(f"{date_folder}/{file_name}", "date=%Y-%m-%d/time=%H%M.json.gz")
 
 
 def station_list_path(root: Path, day: date) -> Path:

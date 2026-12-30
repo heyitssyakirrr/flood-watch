@@ -17,6 +17,9 @@ dev = [
     "ruff>=0.6",
     "pre-commit>=3.7",
 ]
+health = [
+    "databricks-sdk>=0.178.0",
+]
 
 [build-system]
 requires = ["hatchling"]

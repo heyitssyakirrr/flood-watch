@@ -12,8 +12,8 @@ Update this file at the end of every session and every phase.
 | 2 | File layout and naming (decision 0006) | Done (12 Dec) |
 | 3 | History backfill, 2017 → now, with counts per station-month | Done (12 Dec, 20:41-21:06), PR #5: 1,920 files, 53 MB, 0 failed, 18 with no data |
 | 4 | Create the Volume and upload the files | Done (12 Dec): `/Volumes/floodwatch/raw/jps`; all 1,920 files identical to the PC copies (SHA-256) |
-| 5 | Collector job every 3 h, daily station list, monthly full-month job (decision 0007). **Must run by the end of 15 Dec 2026**, or download newer partial files first | Collector works in the test copy on Databricks (13 Dec, 23:23): 17 files, 0 failed, 16 s of work, about 3.5 min including start-up. Monthly job not run there yet. Real copy (`prod`) not deployed |
-| 6 | Health check, then 48 hours without gaps | |
+| 5 | Collector job every 3 h, daily station list, monthly full-month job (decision 0007) | Done (14 Dec), PR #7. Both jobs tested in `dev`, then turned on in `prod`. First real collector run 14 Dec 02:00: 17 files, 0 failed, overlaps the history at all 8 stations. First scheduled run: 03:10 |
+| 6 | Health check (decision 0008), then 48 hours without gaps | Code and tests done (20 Dec). Left: read-only login for GitHub, test the email |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
 
@@ -43,15 +43,23 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Run the monthly job once in the test copy (`dev`), then deploy `prod`.
-2. Check how much Free Edition quota the collector uses after a few days.
-3. Health check, then 48 hours without gaps.
+1. Health check: create the read-only login, add it to GitHub, test the alarm email.
+2. 48 hours without gaps, then `/end-phase`.
+3. Until we know why Databricks stopped: open the workspace every 2-3 days, and on 2 January check that the first monthly job ran.
 
-## Recent vs history readings (13 Dec 2026, runs at 14:22 and 23:23)
+## Collector stopped for 42 hours (18-19 Dec 2026)
+
+- **What happened:** Databricks started no run between 18 Dec 00:10 and 19 Dec 18:10 (13 runs missed). No failed run, so no email. All stations stopped together.
+- **Data lost:** none found. The next run covered the gap. Some stations miss a few slots, the same number for river and rain, so probably their own gaps.
+- **Cause:** not proven. Nobody had used the workspace since 14 Dec about 02:00 (about 4 days), and the runs came back after a browser login on 19 Dec 17:35. Not found in the Databricks docs. Their status page shows no incident.
+- **Quota:** the collector uses about 0.05-0.08 DBU a day, less than on 12-13 Dec when everything worked.
+- **Result:** health check outside Databricks (decision 0008). Phase 6 should not depend on Free Edition for live scoring.
+
+## Recent vs history readings (runs on 13 Dec 14:22 and 23:23, and 14 Dec 02:00)
 
 - **Same values:** for the hours found in both, all readings match at all 8 stations, river and rain (training-serving skew check).
 - **Rain window starts at midnight:** both runs on 13 Dec returned rain from early on 10 Dec, so "last 3 days" is a little longer than 72 hours.
-- **Readings arrive late:** the newest reading was 7 to 52 minutes old at 14:22, and 8 to 38 minutes old at 23:23, depending on the station. This uses up part of the 30-60 minute lead time, so measure it over many runs before Phase 5 fixes the model target.
+- **Readings arrive late:** the newest reading was 7 to 52 minutes old at 14:22, 8 to 38 minutes at 23:23 and 15 to 75 minutes at 02:00, depending on the station. This uses up part of the 30-60 minute lead time, so measure it over many runs before Phase 5 fixes the model target.
 
 ## Backfill findings (12 Dec 2026)
 
@@ -75,7 +83,8 @@ Share of 15-minute slots with a reading, all 8 key stations:
 - Does dbt run on the Free Edition SQL warehouse? (before Phase 3)
 - ~~Are the recent rain endpoints working?~~ Yes, 12 Dec 2026. We use the 3-day one (same fields as the rain history).
 - Did the threshold levels change over time? `severity` in 2005 does not match today's levels. (Phase 4, before labels)
-- Phase 1 plan step 5 says "alert if no new file for 1 hour", but the collector runs every 3 hours. Set the health-check window to match (e.g. 4 hours) when Phase 1 starts.
+- ~~Health-check window?~~ 7 hours (decision 0008).
+- Does Free Edition stop scheduled jobs after about 4 days without a person using it? (watch for a second case)
 
 ## Decisions
 
@@ -89,3 +98,5 @@ See `docs/decisions/`.
 | 0004 | Raw layer in a Databricks Volume (gzip JSON) + local backup | Accepted |
 | 0005 | Python 3.12 pinned; public repo from day one | Accepted |
 | 0006 | Raw files by station then time; one partial file for the current month; monthly full-month job | Accepted |
+| 0007 | Deploy the collector as a Databricks bundle with `dev` and `prod` | Accepted |
+| 0008 | Health check on GitHub Actions: warn when the newest file is over 7 hours old | Accepted |
