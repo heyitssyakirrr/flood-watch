@@ -13,7 +13,7 @@ Update this file at the end of every session and every phase.
 | 3 | History backfill, 2017 → now, with counts per station-month | Done (12 Dec, 20:41-21:06), PR #5: 1,920 files, 53 MB, 0 failed, 18 with no data |
 | 4 | Create the Volume and upload the files | Done (12 Dec): `/Volumes/floodwatch/raw/jps`; all 1,920 files identical to the PC copies (SHA-256) |
 | 5 | Collector job every 3 h, daily station list, monthly full-month job (decision 0007) | Done (14 Dec), PR #7. Both jobs tested in `dev`, then turned on in `prod`. First real collector run 14 Dec 02:00: 17 files, 0 failed, overlaps the history at all 8 stations. First scheduled run: 03:10 |
-| 6 | Health check (decision 0008), then 48 hours without gaps | Code and tests done (20 Dec). Left: read-only login for GitHub, test the email |
+| 6 | Health check (decision 0008), then 48 hours without gaps | Done (30 Dec), PR #8. Tested on GitHub: healthy run passes, `max_age_hours` 0 fails and the email arrives. No missed run from 27 Dec 21:10 to 30 Dec 12:10 (63 hours) |
 
 ## Phase 0 — Setup and access test: Done (29 Nov – 3 Dec 2026)
 
@@ -43,17 +43,28 @@ Findings: JPS readings are text, not numbers; JSON comes labelled `text/html`.
 
 ## Next steps
 
-1. Health check: create the read-only login, add it to GitHub, test the alarm email.
-2. 48 hours without gaps, then `/end-phase`.
-3. Until we know why Databricks stopped: open the workspace every 2-3 days, and on 2 January check that the first monthly job ran.
+1. `/end-phase` for Phase 1.
+2. Open Databricks in the browser at least every 3 days, and whenever the health check sends an email.
+3. On 2 January, check that the first monthly job ran, and whether it fills the 26 December hole below.
 
-## Collector stopped for 42 hours (18-19 Dec 2026)
+## Collector stopped twice (18-19 Dec and 26-27 Dec 2026)
 
-- **What happened:** Databricks started no run between 18 Dec 00:10 and 19 Dec 18:10 (13 runs missed). No failed run, so no email. All stations stopped together.
-- **Data lost:** none found. The next run covered the gap. Some stations miss a few slots, the same number for river and rain, so probably their own gaps.
-- **Cause:** not proven. Nobody had used the workspace since 14 Dec about 02:00 (about 4 days), and the runs came back after a browser login on 19 Dec 17:35. Not found in the Databricks docs. Their status page shows no incident.
-- **Quota:** the collector uses about 0.05-0.08 DBU a day, less than on 12-13 Dec when everything worked.
-- **Result:** health check outside Databricks (decision 0008). Phase 6 should not depend on Free Edition for live scoring.
+| | First stop | Second stop |
+|---|---|---|
+| Last person activity before it | 14 Dec, about 02:00 | 21 Dec, 21:00-22:00 |
+| Last run before it | 18 Dec 00:10 | 26 Dec 00:10 |
+| Days from activity to last run | about 3.9 | about 4.1 |
+| Person came back | 19 Dec 17:35 | 27 Dec, 20:00-21:00 |
+| First run after it | 19 Dec 18:10 | 27 Dec 21:10 |
+| Hours between runs | 42 | 45 |
+
+- **What happened:** Databricks started no runs. No run failed, so Databricks sent no email.
+- **Likely cause:** Free Edition stops scheduled jobs after about 4 days without a person using the workspace. Two matching cases, but not found in the Databricks docs. The collector's own runs do not count as use.
+- **Data lost because of us:** none found. The next run asks for 7 days of river and 3 days of rain, so it covers the stop.
+- **Hole on 26 Dec at JPS:** 5 stations (`3115084_`, `3015083_`, `3016077_`, `3015001_`, `3014080_`) have no readings for the whole day, river and rain. The other 3 are complete in the same runs, and JPS sends -9999 for the missing river readings, so the hole is on the JPS side.
+- **`3115084_` sends little rain data:** only 3 to 23 of 96 slots a day on 22-29 Dec. Check in Phase 2 profiling.
+- **Quota:** not the cause of the first stop. The collector uses about 0.05-0.08 DBU a day.
+- **Result:** the health check emails us in time to open Databricks before rain is lost (about 3 days). Phase 6 should not depend on Free Edition for live scoring.
 
 ## Recent vs history readings (runs on 13 Dec 14:22 and 23:23, and 14 Dec 02:00)
 
@@ -84,7 +95,7 @@ Share of 15-minute slots with a reading, all 8 key stations:
 - ~~Are the recent rain endpoints working?~~ Yes, 12 Dec 2026. We use the 3-day one (same fields as the rain history).
 - Did the threshold levels change over time? `severity` in 2005 does not match today's levels. (Phase 4, before labels)
 - ~~Health-check window?~~ 7 hours (decision 0008).
-- Does Free Edition stop scheduled jobs after about 4 days without a person using it? (watch for a second case)
+- Does Free Edition stop scheduled jobs after about 4 days without a person using it? Very likely: second case on 26 Dec. Still open: does the health check's robot login count as use?
 
 ## Decisions
 

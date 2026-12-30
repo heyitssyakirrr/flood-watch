@@ -68,6 +68,8 @@ databricks grants update schema floodwatch.raw --json '{\"changes\":[{\"principa
 databricks grants update volume floodwatch.raw.jps --json '{\"changes\":[{\"principal\":\"<application-id>\",\"add\":[\"READ_VOLUME\"]}]}'
 ```
 
+It also needs one entitlement (a basic pass to use the workspace). Without it, Databricks refuses with "This API is disabled for users without the ... entitlements". In Databricks: **Settings → Identity and access → Service principals → floodwatch-health-check → Configurations → Entitlements**, tick only **Consumer access** (`workspace-consume`), the smallest one.
+
 The secret is made by hand and goes straight into GitHub. It is never saved in a file:
 
 1. In Databricks: **Settings → Identity and access → Service principals → floodwatch-health-check → Secrets → Generate secret**. Lifetime 365 days; scope **Other APIs → files → Read** (the token can only read files; it must match `health.robot_scopes` in `config/settings.yaml`).
