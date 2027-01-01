@@ -115,7 +115,7 @@ Most history sits on **old IDs**. F2 IDs only appear from 2023–2025.
 
 Thresholds can change over time. Store them with a valid-from date and re-check monthly.
 
-Each river station has a rain sensor at the same site (type `RF,WL`). More upstream rain stations should be added in Phase 3 through the station map.
+Each river station has a rain sensor at the same site (type `RF,WL`). More upstream rain stations are added in Phase 5, only if the first model misses floods or warns too late (decision 0009).
 
 ## 7. What the floods look like
 

@@ -55,7 +55,7 @@ Encourage these habits every time; point them out when Syakir uses them well.
 | Phase | Concepts |
 |---|---|
 | 6 | Structured output, guardrails (number check), prompt versioning, LLM evaluation sets, cost and latency per alert, multilingual (BM) output |
-| 7 | Tool-calling design, agent evaluation, MCP server (optional), observability (logging prompts, tool calls, errors) |
+| 7 | Tool design, MCP server, agent framework (Google ADK), agent evaluation, observability (logging prompts, tool calls, errors) |
 
 ### Consulting skills (every phase)
 

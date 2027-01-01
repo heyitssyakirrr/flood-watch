@@ -1,7 +1,7 @@
 # 0002 — Add Auto Loader (Phase 2) and dbt (Phase 3) to the stack
 
 - **Date:** 2026-12-02
-- **Status:** Accepted
+- **Status:** Accepted (the Power BI part is replaced by 0009: Power BI was dropped)
 - **Phase:** 0
 
 ## Context

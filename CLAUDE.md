@@ -125,10 +125,12 @@ Serving layer (gold)    star schema + model features                 → Delta t
    ▼
 Model                   LightGBM: "Will this river station reach Warning within 60 min?"  (MLflow)
    ▼
-AI layer                alert writer (BM + EN) with number check, Telegram bot, ask-the-data assistant
+AI layer                alert writer (BM + EN) with number check; ask-the-data assistant (ADK agent + MCP server)
    ▼
-Delivery                Telegram channel/bot, Streamlit dashboard
+Delivery                Telegram channel (flood alerts), Streamlit dashboard with chat box, then Telegram questions
 ```
+
+The agent only answers questions. Collecting, cleaning, forecasting and deciding to send a flood alert are code and model, never an agent. Dashboard maps and charts read the saved data directly.
 
 ### 6.2 Tech stack (decided; change only with a decision record)
 
@@ -145,9 +147,10 @@ Delivery                Telegram channel/bot, Streamlit dashboard
 | Orchestration | Databricks Jobs (batch and collector); live 15-min scoring host decided in Phase 6 | Each tool does what it is good at |
 | Deploy Databricks code | Databricks Asset Bundles + GitHub | Code in Git, not only in notebooks |
 | Model | LightGBM, scikit-learn, MLflow | Strong on tabular time features; tracks experiments |
-| LLM | DeepSeek (Syakir's key) behind one small interface; compare one other model | Cheap; swappable |
-| AI features | Structured output (Pydantic), number check guardrail, tool calling for the assistant | Safe, checkable alerts |
-| Delivery | Telegram bot/channel; Streamlit dashboard | People already use Telegram |
+| LLM | DeepSeek (Syakir's key) behind one small interface; compare a Gemini Flash-Lite model | Cheap; swappable |
+| AI features | Structured output (Pydantic), number check guardrail | Safe, checkable alerts |
+| Assistant | **Google ADK** agent + our own **MCP server** (Phase 7), in their own dependency group | Decision 0009: agent framework and MCP skills; other apps can use the same tools |
+| Delivery | Telegram channel; one-page Streamlit dashboard with chat box; Telegram questions last | People already use Telegram; the dashboard is easy to show. No Power BI (decision 0009) |
 | Quality | pytest, ruff, pre-commit, GitHub Actions | Tests and linting on every push |
 | Secrets | `.env` locally (git-ignored); Azure Key Vault / Databricks secrets in the cloud | Never in code or commits |
 
@@ -168,8 +171,8 @@ Delivery                Telegram channel/bot, Streamlit dashboard
 | 4 | EDA and labels | Findings notebook; target and label definition |
 | 5 | Model | Baselines + LightGBM, time-based test, MLflow. **MVP done here** |
 | 6 | Alerts (AI) | Alert writer with number check + Telegram channel |
-| 7 | Ask-the-data assistant (AI) | Telegram bot with tool calling |
-| 8 | Dashboard, CI, write-up | Streamlit app, README, demo video, interview prep |
+| 7 | Ask-the-data assistant and dashboard (AI) | MCP server, ADK agent, 60-question evaluation, one-page Streamlit dashboard with chat |
+| 8 | Write-up | README, demo video, interview prep, then Telegram questions |
 
 Work **one phase at a time**. The current phase and status are in `docs/progress.md`.
 
@@ -183,7 +186,8 @@ Work **one phase at a time**. The current phase and status are in `docs/progress
 - **Point-in-time correct features:** a feature may only use data available at prediction time. A leakage test must always pass.
 - **Time-based splits only.** Never a random split. Tune on validation; touch the test set once at the end.
 - **Never report accuracy as the headline.** Report hit rate (recall), false alarm rate and average warning time in minutes.
-- **LLM never invents numbers.** Code fills every number in an alert; a check blocks any alert whose numbers differ from the input.
+- **LLM never invents numbers.** Code fills every number in an alert; a check blocks any alert or assistant answer whose numbers differ from the input.
+- **The assistant never says a place is safe.** Code adds the reading time, its age and the disclaimer to every answer.
 - All paths, station lists, thresholds, URLs and parameters live in config (`config/*.yaml`), not hard-coded.
 - Real logic lives in `src/`; notebooks only explore or call `src/` functions.
 - Small functions, type hints, docstrings. Tests for cleaning rules, feature logic, leakage and the guardrail.
@@ -201,12 +205,15 @@ Work **one phase at a time**. The current phase and status are in `docs/progress
 | **reading** | One value from a station at one time |
 | **threshold levels** | A river station's four levels: Normal, Alert, Warning, Danger |
 | **old ID / F2 ID** | The two IDs JPS can give one place (old 7-digit with `_`, new numeric "(F2)") |
-| **station map** | The table that links old IDs to F2 IDs, and river stations to their upstream rain stations |
+| **station map** | The table that links old IDs to F2 IDs, and river stations to their rain stations |
 | **raw / clean / serving layer** | Bronze / silver / gold. Use "raw, clean, serving" in explanations and mention the bronze/silver/gold names once |
 | **cleaning rule** | One coded fix for one data problem, with a test |
 | **flood alert** | This project's warning that a river station will reach Warning level soon |
 | **danger event** | One spell in which a river station's reading reached Danger level |
 | **lead time** | Minutes between the flood alert and the river station actually reaching Warning |
+| **tool** | One read-only function that gets data for the agent, such as `latest_reading` |
+| **MCP server** | The program that offers our tools to the agent and to other apps, such as Claude Desktop |
+| **agent** | The ADK assistant: an LLM + instructions + tools, which decides which tools to call |
 | **key stations** | The 8 river stations chosen for the MVP (listed in `docs/data_source_jps.md`) |
 
 ---
@@ -238,7 +245,7 @@ flood-watch/
 │   ├── clean/                # cleaning rules
 │   ├── model/                # features, labels, train, evaluate
 │   ├── alerts/               # alert writer, number check, Telegram
-│   └── assistant/            # ask-the-data tools
-├── dashboard/                # Streamlit app
+│   └── assistant/            # tools, MCP server, ADK agent
+├── dashboard/                # one-page Streamlit app with chat box
 └── tests/
 ```

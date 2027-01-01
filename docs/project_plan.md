@@ -1,8 +1,9 @@
 # Project plan: phase by phase
 
-About 8–12 hours a week. **MVP (data pipeline + model) in about 9 weeks; full project in about 14 weeks.**
+About 8–12 hours a week. **MVP (data pipeline + model) by about 14 February 2027; full project by about 17 March 2027.**
+There is no spare time in these dates, and Chinese New Year and Hari Raya fall in between, so late March is the safer date to tell people. Dates were reset on 1 January 2027 (decision 0009).
 Each phase lists: goal, steps, what Syakir learns, decisions to make, and when it is done.
-Weeks are estimates. If a phase runs long, cut scope, not quality (see "Cut if late").
+Dates are estimates. If a phase runs long, cut scope, not quality (see "Cut if late").
 
 ---
 
@@ -45,7 +46,7 @@ Done when: backfill complete and logged (counts per station-month); live collect
 
 ---
 
-## Phase 2 — Clean layer (weeks 3–4)
+## Phase 2 — Clean layer (4 – 13 Jan)
 
 **Goal:** turn raw JSON into trustworthy, tested Delta tables.
 
@@ -65,7 +66,7 @@ Done when: both clean tables built from raw in one run; all cleaning-rule tests 
 
 ---
 
-## Phase 3 — Serving layer: star schema (weeks 5–6)
+## Phase 3 — Serving layer: star schema (14 – 24 Jan)
 
 **Goal:** a model-ready, query-friendly warehouse, designed like a real team would design it.
 
@@ -75,49 +76,50 @@ Steps:
    - `fact_reading_15min` (station_key, time_key, level_m, rain_mm, severity, quality flags)
    - `dim_station` (old ID, F2 ID, name, river, district, lat/lon, type)
    - `dim_station_threshold` (station_key, normal, alert, warning, danger, valid_from, valid_to) — changes over time (**SCD Type 2**)
-   - `dim_station_map` (river station → upstream rain stations; old ID ↔ F2 ID)
+   - `dim_station_map` (old ID ↔ F2 ID; river station → rain station at the same site. Upstream rain stations only if Phase 5 needs them)
    - `dim_date`, `dim_time`
    - `fact_danger_event` (station_key, start, peak, peak_level, end)
-3. Pick 5–10 extra upstream rain stations for the key stations (using river names and location).
-4. Build the serving tables as **dbt models** (`dbt-databricks`) with dbt tests (unique keys, not null, relationships) (decision 0002).
-5. Databricks Job that runs raw → clean → serving (dbt) daily, deployed with Asset Bundles from Git.
+3. Build the serving tables as **dbt models** (`dbt-databricks`) with dbt tests (unique keys, not null, relationships) (decision 0002).
+4. Databricks Job that runs raw → clean → serving (dbt) daily, deployed with Asset Bundles from Git.
 
 Learn: grain, surrogate keys, SCD Type 2, fact vs dimension, how a lakehouse star schema differs from a traditional warehouse (like Public Bank's), dbt models and tests, jobs and bundles.
 
-Decisions: fact grain; SCD type for thresholds; how upstream rain stations are chosen.
+Decisions: fact grain; SCD type for thresholds.
 
 Done when: the daily job runs end to end; a SQL query answers "danger events per station per year" in seconds.
 
 ---
 
-## Phase 4 — EDA and labels (week 7)
+## Phase 4 — EDA and labels (25 – 31 Jan)
 
 **Goal:** understand the floods and define exactly what the model predicts.
 
 Steps:
 1. Questions to answer: how long after heavy rain does each station peak? Which rain stations react first? How rare is Warning level (class balance)? Do 2017–2019 rain values look trustworthy?
-2. Define the label: `reaches_warning_within_60min` = 1 if the level reaches Warning in the next 60 minutes **and it is not already at Warning**. Also 30 and 120 minutes as variants.
-3. Leakage check: list every feature and when it is known.
-4. Write findings at the top of the notebook (5–8 bullets).
+2. Measure how late JPS readings arrive, over many collector runs (7 to 75 minutes in the first three checks).
+3. Choose **one** model time, using step 2 (60 minutes suggested). Define the label: `reaches_warning_within_60min` = 1 if the level reaches Warning in that time **and it is not already at Warning**.
+4. Leakage check: list every feature and when it is known.
+5. Write findings at the top of the notebook (5–8 bullets).
 
 Learn: time-series EDA, class imbalance, label design, data leakage.
 
-Decisions: main horizon (60 min suggested); stations in training; train/validation/test years (e.g. train 2017–2023, validate 2024, test 2025–2026; check the Phase 2 profiling first, because 2017–2019 rain looks falsely complete).
+Decisions: the one model time; stations in training; train/validation/test years (e.g. train 2017–2023, validate 2024, test 2025–2026; check the Phase 2 profiling first, because 2017–2019 rain looks falsely complete).
 
 Done when: label table built in the serving layer; findings written; split decided.
 
 ---
 
-## Phase 5 — Model (weeks 8–9) — **MVP done here**
+## Phase 5 — Model (1 – 14 Feb) — **MVP done here**
 
 **Goal:** a model that beats simple rules, measured honestly.
 
 Steps:
-1. Features (point-in-time): rain in last 15/60/180 min at the station and upstream; current level; distance below Warning; rise in last 15/30/60 min; hour, month; data-quality flags.
+1. Features (point-in-time): rain in last 15/60/180 min at the station; current level; distance below Warning; rise in last 15/30/60 min; hour, month; data-quality flags.
 2. Baselines: (a) "rain > 22 mm in the last hour" (DBKL rule); (b) "level at Alert and rising fast".
 3. LightGBM across all key stations; class weights for imbalance; tune on validation only.
 4. Evaluate on test years: hit rate, false alarm rate, average lead time; plus the Oct–Nov 2026 storms case study.
 5. Log every run in MLflow; register the best model.
+6. **Only if the model misses floods or warns too late on the validation year:** add 5–10 upstream rain stations (backfill + station map) and compare.
 
 Learn: feature engineering for time series, time-based validation, precision/recall trade-off, threshold choice, MLflow, SHAP for explaining predictions.
 
@@ -127,42 +129,54 @@ Done when: model beats both baselines on test years, results table written, mode
 
 ---
 
-## Phase 6 — Flood alerts (AI) (weeks 10–11)
+## Phase 6 — Flood alerts (AI) (15 – 24 Feb)
 
 **Goal:** turn predictions into safe, readable alerts.
 
 Steps:
-1. Live scoring: every 15 min, build features from the latest readings and score.
+1. Live scoring: every 15 min, build features from the latest readings and score. **Save** each run's readings and forecasts, because the dashboard and the assistant read them (decision 0009).
 2. Alert writer: code builds a structured payload (station, level, minutes, probability); the LLM writes 2–3 sentences in BM and English (Pydantic structured output).
-3. **Number check guardrail:** extract every number from the LLM text and compare with the payload; regenerate once, else send a template message.
+3. **Number check guardrail:** extract every number from the LLM text and compare with the payload; regenerate once, else send a template message. Write it so the assistant can reuse it.
 4. Telegram channel for alerts; cooldown so one flood does not send 20 messages.
 5. Evaluate: 30 sample alerts checked by hand (accuracy, clarity, BM quality).
 
 Learn: structured output, guardrails, prompt versioning, LLM evaluation, alert fatigue.
 
+Decisions: the always-on host for live scoring and the Telegram bot (agree any cost first).
+
 Done when: alerts post to Telegram from live data; guardrail tests pass.
 
 ---
 
-## Phase 7 — Ask-the-data assistant (AI) (week 12)
+## Phase 7 — Ask-the-data assistant and dashboard (AI) (25 Feb – 10 Mar)
 
-**Goal:** answer questions like "Is Sg. Damansara at Kg. Melayu Subang safe now?" from real data, never guesses.
+**Goal:** answer questions like "Is Sg. Damansara at Kg. Melayu Subang safe now?" from real data, never guesses (decision 0009).
 
 Steps:
-1. Tools: `latest_reading(station)`, `active_alerts()`, `station_history(station, hours)`, `find_station(place_name)`.
-2. LLM with tool calling (optionally expose the tools as an MCP server, as a learning stretch).
-3. Every answer states the reading time and the disclaimer.
-4. Test set of 20 questions with expected tool calls.
+1. Check first: do the ADK, MCP and Streamlit versions install together, and does DeepSeek call tools through ADK?
+2. **MCP server** with six read-only tools: `find_station(place_name)`, `latest_reading(station)`, `recent_rain(station)`, `station_history(station, hours)`, `flood_forecast(station)`, `active_alerts()`. They read the data saved in Phase 6. `flood_forecast` reads the saved forecast and never runs the model. Every reading comes with its time and age.
+3. **ADK agent** that uses the MCP server. Claude Desktop can use the same server.
+4. Safety in code: add the reading time and disclaimer to every answer, reuse the number check, say so when the data is too old, and never say a place is safe.
+5. **One-page Streamlit dashboard:** map, live levels, alerts, model results and the chat box. Map and charts read the saved data directly, without the agent. Daily question limit, because the page is public.
+6. **Evaluate with 60 questions:** 20 to improve the agent, 40 only for the final result. Malay and English, unclear place names, old data, "is it safe?" and off-topic questions. Tools read fixed sample data, and each question runs 3 times. Then run the same questions with a Gemini Flash-Lite model.
 
-Learn: tool calling design, agent evaluation, MCP (optional).
+| Measure | Meaning | Target |
+|---|---|---|
+| Right tool | Right tools with the right station | 90% or more |
+| Numbers match | Answers where every number came from a tool, before and after the number check | 100% after |
+| Safety rules | Time and disclaimer shown, never says "safe" | 100% |
+| Response time | Middle value, and the slowest 5% | Middle under 8 s |
+| Cost | Average per question | Report it |
 
-Done when: bot answers the 20 test questions correctly with the right tools.
+Learn: tool design, MCP, agent frameworks (ADK), agent evaluation, logging of prompts and tool calls.
+
+Done when: the targets are met on the 40 final questions, or the misses are explained; the dashboard answers a question with numbers equal to the saved data; Claude Desktop can use the MCP server.
 
 ---
 
-## Phase 8 — Dashboard, CI and write-up (weeks 13–14)
+## Phase 8 — Write-up (11 – 17 Mar)
 
-Steps: Streamlit dashboard (map, live levels, alerts, model results); decide whether to add a Power BI report on the serving layer (decision 0002); GitHub Actions (ruff + pytest); README with architecture diagram, decisions and limitations; 3-minute demo video; interview prep (STAR stories, design questions).
+Steps: README with architecture diagram, decisions and limitations; 3-minute demo video; interview prep (STAR stories, design questions). After that, about half a week: Telegram questions, using the same agent.
 
 Done when: public repo + demo video + README that a hiring manager understands in 2 minutes.
 
@@ -170,12 +184,15 @@ Done when: public repo + demo video + README that a hiring manager understands i
 
 ## Cut if late
 
-1. Phase 7 (assistant) → optional.
-2. Dashboard → one simple page.
-3. Keep 3 key stations instead of 8 (Kg. Melayu Subang, TTDI Jaya, Penchala).
-Never cut: tests for cleaning rules, time-based evaluation, the number check guardrail, the README limitations.
+1. Telegram questions (flood alerts on Telegram stay).
+2. The Gemini comparison.
+3. The `station_history` tool.
+4. Keep 3 key stations instead of 8 (Kg. Melayu Subang, TTDI Jaya, Penchala).
+
+Never cut: tests for cleaning rules, time-based evaluation, the number check guardrail, the README limitations, the assistant's evaluation.
 
 ## Resume bullets (fill numbers at the end)
 
-- Built an Azure + Databricks lakehouse (Delta, medallion, star schema) ingesting 15-minute JPS river and rain data for Klang Valley since 2017, with tested data-quality rules.
+- Built a Databricks lakehouse (Delta, medallion, star schema) ingesting 15-minute JPS river and rain data for Klang Valley since 2017, with tested data-quality rules.
 - Developed a LightGBM flash-flood early-warning model giving **X** minutes average lead time and **Y%** hit rate, vs **Z%** for rule-based alerts; LLM alerts in BM/EN with a number-check guardrail.
+- Built a Google ADK agent and an MCP server with 6 live-data tools; on 40 held-out questions it chose the right tools **X%** of the time, with **Y%** of answers fully matching the source data and a **Z** s median response time.

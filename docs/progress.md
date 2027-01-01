@@ -95,6 +95,8 @@ Share of 15-minute slots with a reading, all 8 key stations:
 - ~~Are the recent rain endpoints working?~~ Yes, 12 Dec 2026. We use the 3-day one (same fields as the rain history).
 - Did the threshold levels change over time? `severity` in 2005 does not match today's levels. (Phase 4, before labels)
 - ~~Health-check window?~~ 7 hours (decision 0008).
+- Which always-on host for 15-minute scoring and the Telegram bot? (Phase 6)
+- Does DeepSeek call tools through ADK without LiteLLM? (first step of Phase 7)
 - Does Free Edition stop scheduled jobs after about 4 days without a person using it? Very likely: second case on 26 Dec. Still open: does the health check's robot login count as use?
 
 ## Decisions
@@ -104,10 +106,11 @@ See `docs/decisions/`.
 | # | Decision | Status |
 |---|---|---|
 | 0001 | Use JPS Public InfoBanjir as the main data source | Accepted |
-| 0002 | Add Auto Loader (Phase 2) and dbt (Phase 3); no Kafka/Airflow; Power BI decided in Phase 8 | Accepted |
+| 0002 | Add Auto Loader (Phase 2) and dbt (Phase 3); no Kafka/Airflow (its Power BI part is replaced by 0009) | Accepted |
 | 0003 | Collector: backfill once from PC + Databricks Job every 3 h; 15-min live host decided in Phase 6 | Accepted |
 | 0004 | Raw layer in a Databricks Volume (gzip JSON) + local backup | Accepted |
 | 0005 | Python 3.12 pinned; public repo from day one | Accepted |
 | 0006 | Raw files by station then time; one partial file for the current month; monthly full-month job | Accepted |
 | 0007 | Deploy the collector as a Databricks bundle with `dev` and `prod` | Accepted |
 | 0008 | Health check on GitHub Actions: warn when the newest file is over 7 hours old | Accepted |
+| 0009 | Phase 7 assistant: Google ADK agent + our own MCP server; no Power BI; one model time; extra rain stations only if needed | Accepted |
