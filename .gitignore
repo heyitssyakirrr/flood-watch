@@ -3,7 +3,7 @@
 *.pem
 *.key
 
-# Data (never commit JPS data: see docs/data_source_jps.md section 1)
+# Data: JPS data is never committed
 data/
 *.json.gz
 *.parquet
@@ -35,6 +35,3 @@ local.settings.json
 .idea/
 .DS_Store
 Thumbs.db
-
-# Claude Code local settings
-.claude/settings.local.json

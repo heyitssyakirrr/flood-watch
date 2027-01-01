@@ -1,4 +1,4 @@
-"""Health check: fail when new files stop arriving in the raw layer (decision 0008).
+"""Health check: fail when new files stop arriving in the raw layer.
 
 GitHub runs this every 6 hours (.github/workflows/health-check.yml). A failure sends an email.
 On this PC, with your own Databricks login:

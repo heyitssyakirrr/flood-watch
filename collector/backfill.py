@@ -1,4 +1,4 @@
-"""Download the JPS history of the key stations to this PC (decision 0006).
+"""Download the JPS history of the key stations to this PC.
 
 Everything:         uv run python collector/backfill.py
 One small trial:    uv run python collector/backfill.py --station 3115084_ --from 2026-09

@@ -1,4 +1,4 @@
-# Key stations for the MVP (source: docs/data_source_jps.md section 6).
+# Key stations for the MVP.
 # Threshold levels are in metres and can change over time; re-check monthly.
 key_stations:
   - old_id: "3115084_"

@@ -1,4 +1,4 @@
-# Health check: are new files still arriving on Databricks? (decision 0008)
+# Health check: are new files still arriving on Databricks?
 # It runs here and not on Databricks, so it still works when Databricks stops starting jobs.
 # When it fails, GitHub emails the person who created the schedule.
 name: Health check

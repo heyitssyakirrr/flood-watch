@@ -1,4 +1,4 @@
-"""Where raw JPS replies are saved, and how. Layout: docs/decisions/0006-raw-file-layout.md."""
+"""Where raw JPS replies are saved, and how."""
 
 from __future__ import annotations
 

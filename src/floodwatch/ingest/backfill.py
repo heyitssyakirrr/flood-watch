@@ -20,7 +20,7 @@ from floodwatch.ingest.raw_store import history_path, read_raw, write_raw
 
 logger = logging.getLogger(__name__)
 
-# The field that holds the reading, per sensor (docs/data_source_jps.md section 3).
+# The field that holds the reading, per sensor.
 READING_FIELD = {"water_level": "clean", "rain": "c15min"}
 SENSORS = tuple(READING_FIELD)
 SLOT_MINUTES = 15
