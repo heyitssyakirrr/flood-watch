@@ -7,7 +7,7 @@ jps:
     rain_history: /wp-content/themes/enlighten/query/searchresultrainfalldthourlylead.php
     water_level_last7d: /wp-content/themes/enlighten/query/getwaterlevellast7dayslead.php
     rain_last3d: /wp-content/themes/enlighten/query/getrainfalllast3dayslead.php
-  # Be polite to JPS (CLAUDE.md section 8)
+  # Be polite to JPS
   timeout_seconds: 45
   max_concurrent_requests: 3
   max_retries: 2
@@ -20,7 +20,7 @@ backfill:
   first_month: "2017-01"  # 15-minute readings start in 2017
   max_failures_in_a_row: 10  # then stop: JPS is down or refusing us
 
-health:  # decision 0008
+health:
   max_age_hours: 7  # two collector runs missed in a row
   retry_timeout_seconds: 60  # per request; keep well below timeout-minutes in health-check.yml
   robot_scopes: ["files:read"]  # must match the scope of the robot user's secret

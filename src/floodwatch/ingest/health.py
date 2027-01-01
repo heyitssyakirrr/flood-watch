@@ -1,4 +1,4 @@
-"""Health check: are new files still arriving in the raw layer? (decision 0008)
+"""Health check: are new files still arriving in the raw layer?
 
 It looks only at file names, so nothing is downloaded. How to list a folder is passed in, so the
 same check works on the Volume, on a local folder and in tests.

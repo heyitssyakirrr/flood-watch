@@ -1,4 +1,4 @@
-"""Monthly job: download the full month that just ended, for the key stations (decision 0006).
+"""Monthly job: download the full month that just ended, for the key stations.
 
 On Databricks this runs on the 2nd of each month (databricks/jobs/monthly_history.yml).
 One chosen month:  uv run python collector/collect_month.py --month 2026-11

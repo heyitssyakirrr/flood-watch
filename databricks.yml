@@ -1,4 +1,4 @@
-# Databricks bundle: which code and jobs to deploy, and where (decision 0007).
+# Databricks bundle: which code and jobs to deploy, and where.
 #   databricks bundle deploy            test copy, schedules paused, its own Volume
 #   databricks bundle deploy -t prod    the real jobs
 # The workspace address comes from your own login (databricks auth login), so it is not in Git.
@@ -13,7 +13,6 @@ sync:
   exclude:
     - ".*"
     - ".*/**"
-    - CLAUDE.md
     - uv.lock
     - docs/**
     - tests/**

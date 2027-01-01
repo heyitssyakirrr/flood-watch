@@ -1,4 +1,4 @@
-"""Collector: save the newest river and rain readings of the key stations (decision 0007).
+"""Collector: save the newest river and rain readings of the key stations.
 
 On Databricks this runs every 3 hours (databricks/jobs/collector.yml).
 On this PC:  uv run python collector/collect_recent.py
